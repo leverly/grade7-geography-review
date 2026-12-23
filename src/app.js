@@ -1,5 +1,5 @@
 const main=$('main'), modal=$('dialog'), key='geo-stars-202612-v1'
-let state={answers:{},visited:{},games:{},seconds:0,where:[0,0],sound:true}, storeOK=true
+let state={recall:{},answers:{},visited:{},games:{},seconds:0,where:[0,0],sound:true}, storeOK=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{storeOK=false}
 let view='home', section=0,pos=0, toastID, ctxAudio, lastTime=Date.now(), streak=0
 const pad=n=>String(n).padStart(2,'0'), sum=a=>a.reduce((p,q)=>p+q,0)
@@ -38,18 +38,74 @@ function source(pg){
  const k='p-'+pad(pg)
  pop('复习指导　'+pad(pg)+' / 21',`<div class="zoom"><img src="${A[k]}" alt="指导第 ${pg} 页" onclick="this.classList.toggle('large')"></div><div class="row between">${pg>1?btn('上一页','source('+(pg-1)+')','ghost','chevron-left'):'<span></span>'}<small>点击原图放大或缩小</small>${pg<21?btn('下一页','source('+(pg+1)+')','ghost','','chevron-right'):'<span></span>'}</div>`,true)
 }
-function quick(){
- pop('考点速查',`<div class="search">${icon('search')}<input placeholder="搜索考点，如等高线、降水、民居" oninput="filterNotes(this.value)"></div><div id="notes"></div>`,true)
- filterNotes('');$('.search input').focus()
+const notes=modules.flatMap((m,i)=>m.slides.map((s,j)=>({i,j,id:i+'-'+j,name:m.name,s,tags:m.questions.filter(q=>q.si===j).map(q=>q.tag)})))
+let matches=[], round
+function quick(value=''){
+ pop('考点速查',`<div class="search">${icon('search')}<input type="search" aria-label="搜索考点" placeholder="搜索考点，如等高线、降水、民居" oninput="filterNotes(this.value)"></div><div class="reviewBar"></div><div id="notes"></div>`,true)
+ const input=$('.search input')
+ input.value=value
+ filterNotes(value)
+ if(!value)input.focus()
 }
 function filterNotes(v){
- $('#notes').innerHTML=modules.map((m,i)=>{
- let lines=m.slides.map((s,j)=>!(m.name+s.title+s.copy+s.ask+s.answer).includes(v.trim())?'':`<button class="note" onclick="lesson(${i},${j})"><strong>${s.title}</strong><span>${rich(s.copy.split('|').find(t=>v&&t.includes(v))||s.copy.split('|')[0])}</span>${icon('chevron-right')}</button>`).join('')
- return lines?`<h3>${pad(i+1)}　${m.name}</h3>${lines}`:''
- }).join('')||'<p>没有找到，试试更短的关键词。</p>'
+ const clean=t=>t.replace(/[\s*]/g,'').toLowerCase()
+ const q=clean(v), sections=modules.map(()=>'')
+ matches=[]
+ for(const n of notes){
+  const {i,j,name,s}=n
+  const fields=[s.core,...s.rows.map(([label,t])=>label+'　'+t),s.trap,s.ask,s.answer]
+  const hit=fields.find(t=>clean(t).includes(q))
+  if(!hit&&![name,s.title,...n.tags].some(t=>clean(t).includes(q)))continue
+  matches.push(n)
+  sections[i]+=`<button class="note" onclick="lesson(${i},${j})"><strong>${s.title}</strong><span>${rich(hit||s.core)}</span>${icon('chevron-right')}</button>`
+ }
+ const due=matches.filter(n=>state.recall[n.id]==='again').length
+ $('.reviewBar').innerHTML=matches.length?`${btn('口答练习 · '+matches.length+' 题','startRecall()','primary','layers')}
+  ${due?btn('只练待复习 · '+due+' 题','startRecall(true)','ghost','rotate-ccw'):'<small>先口答，再看解析。自评不计入成绩。</small>'}`:''
+ $('#notes').innerHTML=sections.map((html,i)=>html?`<h3>${pad(i+1)}　${modules[i].name}</h3>${html}`:'').join('')||'<p>没有找到，试试更短的关键词。</p>'
+}
+function startRecall(onlyDue=false){
+ round={list:matches.filter(n=>!onlyDue||state.recall[n.id]==='again'),at:0,query:$('.search input').value}
+ showRecall()
+}
+function showRecall(open=false){
+ const {list,at}=round
+ const back=btn('返回速查','quick(round.query)','plain','arrow-left')
+ if(at===list.length){
+  const due=list.filter(n=>state.recall[n.id]==='again')
+  pop('本轮口答完成',`<div class="recall"><h3>记住了 ${at-due.length} 题，待复习 ${due.length} 题</h3>
+   <p>${due.length?'先回想刚才卡在哪一步，再练一遍。':'试着用自己的话，把今天最有用的一条规律讲给同学听。'}</p>
+   <div class="row">${due.length?btn('再练这 '+due.length+' 题','retryRecall()','primary','rotate-ccw'):''}${back}</div></div>`)
+  $('.recall button').focus()
+  return
+ }
+ const {i,j,name,s}=list[at]
+ pop('口答练习',`<div class="recall">
+  <div class="row between"><label>${name}</label><small>${at+1} / ${list.length}</small></div>
+  <progress value="${at+1}" max="${list.length}" aria-label="本轮进度"></progress>
+  <h3>${s.ask}</h3>
+  ${open?`<div class="keyIdea"><strong>必记</strong><div>${rich(s.core)}</div></div>
+   <p>${s.answer}</p>
+   <div class="row">${btn('还要练','rateRecall(false)','ghost','rotate-ccw') }${btn('记住了','rateRecall(true)','primary','check')}</div>`:
+   `<p class="muted">先说出结论，再说一句理由。</p>${btn('查看解析','showRecall(true)','primary','eye')}`}
+  <div class="row between">${back}${btn('回看讲解','lesson('+i+','+j+')','plain','book-open')}</div>
+ </div>`)
+ $('.recall h3').tabIndex=-1
+ $('.recall h3').focus({preventScroll:true})
+}
+function rateRecall(ok){
+ const n=round.list[round.at++]
+ state.recall[n.id]=ok?'known':'again'
+ save()
+ showRecall()
+}
+function retryRecall(){
+ round.list=round.list.filter(n=>state.recall[n.id]==='again')
+ round.at=0
+ showRecall()
 }
 function guide(){
- pop('120 分钟学习计划',`<p>每节先看图讲解，试着口答“想一想”，再完成互动任务和 5 道检测题。可以按顺序学习，也可以直接点选主题。</p><table><tr><th>主题</th><th>讲解</th><th>互动</th><th>检测</th></tr>${modules.map((m,i)=>`<tr><td>${pad(i+1)}　${m.name}</td><td>${m.time-m.practice-m.quiz}′</td><td>${m.practice}′</td><td>${m.quiz}′</td></tr>`).join('')}<tr><th>合计（分钟）</th><th>64</th><th>29</th><th>27</th></tr></table><p>每节看完讲解、完成互动并答完检测就会点亮章节。计时只累计前台课堂时间，不限制答题。建议每两节远眺休息，休息和另附的 60 分钟模拟考不计入课时。</p><p>按复习指导，正式考试为 25 道选择题共 50 分，3 道综合题共 50 分。建议分配 20 分钟选择、35 分钟综合、5 分钟检查。</p>${btn('查看复习指导','source(1)','ghost','file-text')}<p class="muted">进度仅保存在本机当前浏览器。课件依据《七年级地理复习指导 2026.12》编写。世界陆地气候数据来自 WorldClim 2.1（1970—2000，Fick & Hijmans，2017）。地球物理参数参考 NASA Earth Fact Sheet，地球纹理取自 Three.js 示例，图标使用 Lucide。章节场景为生成插画，模型与练习数据用于教学示意。</p>`)
+ pop('120 分钟学习计划',`<p>每个考点用约两分钟。先读标题，试着回答，再对照图和三步讲解。点「遮住重点」复述关键词，点空格逐个核对。最后试答「口答」，展开看解析。每节还有互动挑战和 5 道检测题。</p><p>考前可在「考点速查」中搜索想练的内容，点「口答练习」。选「还要练」的题会加入待复习列表，自评不计入检测成绩。</p><table><tr><th>主题</th><th>讲解</th><th>互动</th><th>检测</th></tr>${modules.map((m,i)=>`<tr><td>${pad(i+1)}　${m.name}</td><td>${m.time-m.practice-m.quiz}′</td><td>${m.practice}′</td><td>${m.quiz}′</td></tr>`).join('')}<tr><th>合计（分钟）</th><th>64</th><th>29</th><th>27</th></tr></table><p>每节看完讲解、完成互动并答完检测就会点亮章节。计时只累计前台课堂时间，不限制答题。建议每两节远眺休息，休息和另附的 60 分钟模拟考不计入课时。</p><p>按复习指导，正式考试为 25 道选择题共 50 分，3 道综合题共 50 分。建议分配 20 分钟选择、35 分钟综合、5 分钟检查。</p>${btn('查看复习指导','source(1)','ghost','file-text')}<p class="muted">进度仅保存在本机当前浏览器。课件依据《七年级地理复习指导 2026.12》编写。世界陆地气候数据来自 WorldClim 2.1（1970—2000，Fick & Hijmans，2017）。地球物理参数参考 NASA Earth Fact Sheet，地球纹理取自 Three.js 示例，图标使用 Lucide。章节场景为生成插画，模型与练习数据用于教学示意。</p>`)
 }
 function status(i){
  let m=modules[i],a=m.questions.filter(q=>state.answers[q.id]),seen=m.slides.filter((_,j)=>state.visited[i+'-'+j]).length
@@ -93,13 +149,52 @@ function shell(i,phase,body){
  const tabs=['考点讲解','互动挑战','随堂检测'],mins=[m.time-m.practice-m.quiz,m.practice,m.quiz]
  return `<div class="wrap course"><div class="bread">${btn('课程地图','home()','plain','arrow-left')}<span>/</span><b>${pad(i+1)}　${m.name}</b><div class="spacer"></div>${btn('考点速查','quick()','plain','book-open')}</div><div class="tabs">${tabs.map((v,j)=>btn(v+'<small>'+mins[j]+' 分钟</small>',[`lesson(${i},${Math.max(0,pos)})`,`game(${i})`,`quiz(${i})`][j],phase===j?'sel':'',['book-open','target','clipboard-check'][j])).join('')}</div>${body}</div>`
 }
+function cue(t){
+ return esc(t).replace(/\*([^*]+)\*/g,'<b class="term">$1</b>')
+}
+function flipTerm(el){
+ const hidden=el.classList.toggle('covered')
+ el.setAttribute('aria-label',hidden?'显示关键词':el.textContent+'，再次遮住')
+}
+function maskLesson(btn){
+ const article=$('.teaching article')
+ const hide=article.classList.toggle('testing')
+ btn.setAttribute('aria-pressed',String(hide))
+ btn.innerHTML=icon('eye',17)+(hide?'显示重点':'遮住重点')
+ $$('.term',article).forEach(el=>{
+  const next=document.createElement(hide?'button':'b')
+  next.className='term'
+  next.textContent=el.textContent
+  if(next.textContent.length===1)next.classList.add('single')
+  if(hide){
+   flipTerm(next)
+   next.onclick=()=>flipTerm(next)
+  }
+  el.replaceWith(next)
+ })
+ if(hide)$('details',article).open=false
+}
 function lesson(i,j=0){
  const m=modules[i];pos=Math.min(m.slides.length-1,j);const s=m.slides[pos],end=pos===m.slides.length-1
  state.where=[i,pos];state.visited[i+'-'+pos]=1;save()
  screen('learn',shell(i,0,`<div class="panel teaching"><div class="visual" id="viz"></div>
- <article><div class="row between"><label>考点　${pad(pos+1)} / ${pad(m.slides.length)}</label>${btn('指导 P.'+s.page,'source('+s.page+')','plain','file-text')}</div>
- <h2>${s.title}</h2>${s.copy.split('|').map(t=>`<p>${rich(t)}</p>`).join('')}
- <details><summary>${icon('lightbulb')}<span>${s.ask}</span>${icon('chevron-down')}</summary><p>${s.answer}</p></details></article></div>
+ <article>
+  <div class="lessonHead">
+   <div class="lessonTools">
+    <label>考点 ${pad(pos+1)} / ${pad(m.slides.length)}</label>
+    <button class="maskBtn" onclick="maskLesson(this)" aria-pressed="false">${icon('eye',17)}遮住重点</button>
+    ${btn('指导 P.'+s.page,'source('+s.page+')','plain','file-text')}
+   </div>
+   <h2>${s.title}</h2>
+   <div class="keyIdea"><strong>必记</strong><div>${cue(s.core)}</div></div>
+   <div class="maskHint">先补全空格，点一下核对，再点一下遮住。</div>
+  </div>
+  <div class="lessonBody">
+   <dl>${s.rows.map(([tag,t])=>`<div><dt>${tag}</dt><dd>${cue(t)}</dd></div>`).join('')}</dl>
+   <div class="tip">${icon('lightbulb',19)}<div><strong>提醒</strong>${s.trap}</div></div>
+   <details class="try"><summary><strong>口答</strong><span>${s.ask}</span>${icon('chevron-down',18)}</summary><p>${s.answer}</p></details>
+  </div>
+ </article></div>
  <div class="under">${btn(pos?'上一考点':'课程地图',pos?`lesson(${i},${pos-1})`:'home()','ghost','chevron-left')}
  <div class="steps">${m.slides.map((s,k)=>`<button title="${s.title}" class="${k===pos?'cur':state.visited[i+'-'+k]?'visited':''}" onclick="lesson(${i},${k})">${k+1}</button>`).join('')}</div>
  ${btn(end?'进入挑战':'下一考点',end?`game(${i})`:`lesson(${i},${pos+1})`,'primary','','arrow-right')}</div>`))
