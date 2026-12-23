@@ -114,3 +114,14 @@ dialog:has(.lab) .popInner{padding:13px 24px 8px}
 @media(max-width:360px){
  .pickBar button{min-width:100%}
 }
+
+.geoHint .autoGlobe{
+ pointer-events:auto;flex:none;width:36px;height:36px;
+ border:1px solid #42617a;border-radius:50%;background:#0a1d34d9;color:#b4d8ef
+}
+.geoHint .autoGlobe:hover,.geoHint .autoGlobe:focus-visible{color:var(--mint);border-color:var(--mint)}
+@media(max-width:760px){
+ .planet .geoHint{bottom:-4%;gap:5px}
+ .geoHint .autoGlobe{width:34px;height:34px}
+}
+@media(max-width:400px){.planet .geoHint>svg{display:none}}

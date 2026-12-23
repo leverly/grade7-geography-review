@@ -132,7 +132,7 @@ function home(){
  <div class="studyExtras">${btn('动画实验 · '+labs.length,'labHub()','plain','orbit')}${btn('动手操作 · '+handsOn.count,'handsOn.menu()','plain','move')}${btn('考点题库 · '+bank.length,'practiceHub()','plain','layers')}</div>
  </div>
  <div class="planet"><div class="orbitRing back"></div>${globeMarkup('heroGlobe')}<div class="orbitRing front"></div>
- <div class="orbiter">${satellite()}</div><div class="geoHint">${icon('move-3d',16)}拖动旋转地球</div>
+ <div class="orbiter">${satellite()}</div><div class="geoHint">${icon('move-3d',16)}拖动旋转地球 ${rotationControl(!reduce)}</div>
  </div></section>
  <div class="sectionTitle"><h2>${icon('route',24)}学习路线</h2><div class="progress"><span>已完成 <b>${done}</b> / 8</span><div class="bar"><i style="width:${done*12.5}%"></i></div></div>${btn('课时安排','guide()','plain','clock-3')}</div>
  <section class="cards">${modules.map((m,i)=>{
