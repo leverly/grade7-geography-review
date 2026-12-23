@@ -38,7 +38,7 @@ function source(pg){
  const k='p-'+pad(pg)
  pop('复习指导　'+pad(pg)+' / 21',`<div class="zoom"><img src="${A[k]}" alt="指导第 ${pg} 页" onclick="this.classList.toggle('large')"></div><div class="row between">${pg>1?btn('上一页','source('+(pg-1)+')','ghost','chevron-left'):'<span></span>'}<small>点击原图放大或缩小</small>${pg<21?btn('下一页','source('+(pg+1)+')','ghost','','chevron-right'):'<span></span>'}</div>`,true)
 }
-const notes=modules.flatMap((m,i)=>m.slides.map((s,j)=>({i,j,id:i+'-'+j,name:m.name,s,tags:m.questions.filter(q=>q.si===j).map(q=>q.tag)})))
+const notes=modules.flatMap((m,i)=>m.slides.map((s,j)=>({i,j,id:i+'-'+j,name:m.name,s,tags:s.items.map(q=>q.tag)})))
 let matches=[], round
 function quick(value=''){
  pop('考点速查',`<div class="search">${icon('search')}<input type="search" aria-label="搜索考点" placeholder="搜索考点，如等高线、降水、民居" oninput="filterNotes(this.value)"></div><div class="reviewBar"></div><div id="notes"></div>`,true)
@@ -105,14 +105,14 @@ function retryRecall(){
  showRecall()
 }
 function guide(){
- pop('120 分钟学习计划',`<p>每个考点用约两分钟。先读标题，试着回答，再对照图和三步讲解。点「遮住重点」复述关键词，点空格逐个核对。最后试答「口答」，展开看解析。每节还有互动挑战和 5 道检测题。</p><p>考前可在「考点速查」中搜索想练的内容，点「口答练习」。选「还要练」的题会加入待复习列表，自评不计入检测成绩。</p><table><tr><th>主题</th><th>讲解</th><th>互动</th><th>检测</th></tr>${modules.map((m,i)=>`<tr><td>${pad(i+1)}　${m.name}</td><td>${m.time-m.practice-m.quiz}′</td><td>${m.practice}′</td><td>${m.quiz}′</td></tr>`).join('')}<tr><th>合计（分钟）</th><th>64</th><th>29</th><th>27</th></tr></table><p>每节看完讲解、完成互动并答完检测就会点亮章节。计时只累计前台课堂时间，不限制答题。建议每两节远眺休息，休息和另附的 60 分钟模拟考不计入课时。</p><p>按复习指导，正式考试为 25 道选择题共 50 分，3 道综合题共 50 分。建议分配 20 分钟选择、35 分钟综合、5 分钟检查。</p>${btn('查看复习指导','source(1)','ghost','file-text')}<p class="muted">进度仅保存在本机当前浏览器。课件依据《七年级地理复习指导 2026.12》编写。世界陆地气候数据来自 WorldClim 2.1（1970—2000，Fick & Hijmans，2017）。地球物理参数参考 NASA Earth Fact Sheet，地球纹理取自 Three.js 示例，图标使用 Lucide。章节场景为生成插画，模型与练习数据用于教学示意。</p>`)
+ pop('120 分钟学习计划',`<p>每个考点用约两分钟。先读标题，试着回答，再对照图和三步讲解。点「遮住重点」复述关键词，点空格逐个核对。最后试答「口答」，展开看解析。每节还有互动挑战和 5～6 道必答题，共 41 题。首页「动手操作」可以直达 ${handsOn.count} 个任务，试试推拉板块、测水深或改造民居。点「原图」可随时对照。点「动画实验」拖动滑块或切换条件，先预测，再观察。</p><p>「考点题库」共 150 题，含 109 道选做加练。点讲解页的「练本考点」可以专练，也可以在题库中选未答题，优先补未测考点。加练不占课堂计划时间。考前可在「考点速查」中搜索想练的内容，点「口答练习」。选「还要练」的题会加入待复习列表，自评不计入检测成绩。</p><table><tr><th>主题</th><th>讲解</th><th>互动</th><th>检测</th></tr>${modules.map((m,i)=>`<tr><td>${pad(i+1)}　${m.name}</td><td>${m.time-m.practice-m.quiz}′</td><td>${m.practice}′</td><td>${m.quiz}′</td></tr>`).join('')}<tr><th>合计（分钟）</th><th>64</th><th>29</th><th>27</th></tr></table><p>每节看完讲解、完成互动并答完检测就会点亮章节。计时只累计前台课堂时间，不限制答题。建议每两节远眺休息，休息和另附的 60 分钟模拟考不计入课时。</p><p>按复习指导，正式考试为 25 道选择题共 50 分，3 道综合题共 50 分。建议分配 20 分钟选择、35 分钟综合、5 分钟检查。</p>${btn('查看复习指导','source(1)','ghost','file-text')}<p class="muted">进度仅保存在本机当前浏览器。课件依据《七年级地理复习指导 2026.12》编写。世界陆地气候数据来自 WorldClim 2.1（1970—2000，Fick & Hijmans，2017）。地球物理参数参考 NASA Earth Fact Sheet，地球纹理取自 Three.js 示例，图标使用 Lucide。章节场景为生成插画，模型与练习数据用于教学示意。</p>`)
 }
 function status(i){
  let m=modules[i],a=m.questions.filter(q=>state.answers[q.id]),seen=m.slides.filter((_,j)=>state.visited[i+'-'+j]).length
- return {a,seen,total:m.slides.length+6,n:seen+(state.games[i]?1:0)+a.length,done:seen===m.slides.length&&state.games[i]&&a.length===5}
+ return {a,seen,total:m.slides.length+1+m.questions.length,n:seen+(state.games[i]?1:0)+a.length,done:seen===m.slides.length&&state.games[i]&&a.length===m.questions.length}
 }
 function nextStep(i){const m=modules[i],j=m.slides.findIndex((_,j)=>!state.visited[i+'-'+j])
- if(j>=0)lesson(i,j);else if(!state.games[i])game(i);else if(status(i).a.length<5)quiz(i);else lesson(i,0)}
+ if(j>=0)lesson(i,j);else if(!state.games[i])game(i);else if(status(i).a.length<m.questions.length)quiz(i);else lesson(i,0)}
 function resume(){
  let [i,j]=state.where
  if(status(i).done){let n=modules.findIndex((_,k)=>!status(k).done);return n<0?report():nextStep(n)}
@@ -127,8 +127,9 @@ function home(){
  screen('home',`<div class="wrap"><section class="hero">
  <div class="heroCopy"><div class="eyebrow"><span></span>七年级上册 <em>/</em> 2026 — 2027 学年</div>
  <h1>地理期末<span>满分冲刺</span></h1>
- <div class="meta">${icon('clock-3')}120 分钟<i></i>${icon('layers')}8 个主题<i></i>${icon('clipboard-check')}40 道随堂题</div>
+ <div class="meta">${icon('clock-3')}120 分钟<i></i>${icon('layers')}8 个主题<i></i>${icon('clipboard-check')}41 题必答</div>
  <div class="actions">${btn(done===8?'查看诊断':started?'继续学习':'开始学习','resume()','primary start','play','arrow-right') }${btn('考点速查','quick()','ghost start','book-open')}</div>
+ <div class="studyExtras">${btn('动画实验 · '+labs.length,'labHub()','plain','orbit')}${btn('动手操作 · '+handsOn.count,'handsOn.menu()','plain','move')}${btn('考点题库 · '+bank.length,'practiceHub()','plain','layers')}</div>
  </div>
  <div class="planet"><div class="orbitRing back"></div>${globeMarkup('heroGlobe')}<div class="orbitRing front"></div>
  <div class="orbiter">${satellite()}</div><div class="geoHint">${icon('move-3d',16)}拖动旋转地球</div>
@@ -177,7 +178,7 @@ function maskLesson(btn){
 function lesson(i,j=0){
  const m=modules[i];pos=Math.min(m.slides.length-1,j);const s=m.slides[pos],end=pos===m.slides.length-1
  state.where=[i,pos];state.visited[i+'-'+pos]=1;save()
- screen('learn',shell(i,0,`<div class="panel teaching"><div class="visual" id="viz"></div>
+ screen('learn',shell(i,0,`<div class="panel teaching"><div class="mediaWrap"><div class="visual" id="viz"></div>${labLink(i,pos)}</div>
  <article>
   <div class="lessonHead">
    <div class="lessonTools">
@@ -193,12 +194,13 @@ function lesson(i,j=0){
    <dl>${s.rows.map(([tag,t])=>`<div><dt>${tag}</dt><dd>${cue(t)}</dd></div>`).join('')}</dl>
    <div class="tip">${icon('lightbulb',19)}<div><strong>提醒</strong>${s.trap}</div></div>
    <details class="try"><summary><strong>口答</strong><span>${s.ask}</span>${icon('chevron-down',18)}</summary><p>${s.answer}</p></details>
+   <div class="lessonPractice">${btn('练本考点 · '+s.items.length+' 题','topicQuiz('+i+','+pos+')','plain','clipboard-check','chevron-right')}${btn('本节题库','practiceHub('+i+')','plain','layers')}</div>
   </div>
  </article></div>
  <div class="under">${btn(pos?'上一考点':'课程地图',pos?`lesson(${i},${pos-1})`:'home()','ghost','chevron-left')}
  <div class="steps">${m.slides.map((s,k)=>`<button title="${s.title}" class="${k===pos?'cur':state.visited[i+'-'+k]?'visited':''}" onclick="lesson(${i},${k})">${k+1}</button>`).join('')}</div>
  ${btn(end?'进入挑战':'下一考点',end?`game(${i})`:`lesson(${i},${pos+1})`,'primary','','arrow-right')}</div>`))
- visual($('#viz'),s.visual)
+ handsOn.display($('#viz'),s.visual,pos)
 }
 setInterval(()=>{
  let now=Date.now()

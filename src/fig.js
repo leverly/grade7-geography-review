@@ -45,6 +45,41 @@ function chart(t=climateTypes[5][4],r=climateTypes[5][5],edit=false){
 }
 function figure(id){
  let f=''
+ if(id==='wind9')return '<div class="flag">'+windFig(2,9)+'</div>'
+ if(id==='forestChart')return chart(climateTypes[0][4],climateTypes[0][5])
+ if(id==='southChart')return chart([26,25,22,18,15,11,10,12,15,19,22,25],[6,8,13,30,62,75,80,63,39,25,12,7])
+ if(id==='oceans4')return world([['①',-147,6],['②',-30,10],['③',73,-14],['④',-3,79]])
+ if(id==='turnMap'){
+  f='<rect x="55" y="18" width="450" height="276" rx="14" fill="#193649"/>'+line(195,246,195,62,mint,4)+circ(195,246,9,mint)+circ(195,62,9,gold)+lbl(226,68,'B',24,gold)+lbl(226,252,'A',24,mint)+line(346,94,435,94,'white',4)+'<path d="M453 94L431 82V106Z" fill="white"/>'+lbl(398,73,'北',23)
+  return svg(f)
+ }
+ if(id==='hazePair'){
+  for(let y of [82,112,142])f+=line(105,y,219,y,'#d6ebff',7)
+  return svg(f+lbl(403,137,'∞',106)+lbl(162,214,'甲',24,gold)+lbl(403,214,'乙',24,gold),560,260)
+ }
+ if(id==='slopes'){
+  f=lbl(80,60,'甲',23,gold)+lbl(80,204,'乙',23,gold)
+  for(let j=0;j<4;j++){
+   for(let y of [78,219]){
+    const x=80+j*(y===78?50:130)
+    f+=line(x,y-11,x,y+36,mint,3)+lbl(x,y+60,200+100*j,17)
+   }
+  }
+  return svg(f+lbl(411,41,'同图两段路线 · 海拔 / 米',16)+line(80,90,230,90,gold,4)+line(80,231,470,231,gold,4))
+ }
+ if(id==='floorCut'){
+  return svg('<path d="M8 60H550V301H8Z" fill="#164365"/><path d="M8 32L43 60L144 75L205 199L242 213L256 287L269 218L342 211L409 133L462 205L550 211V305H8Z" fill="#866952" stroke="#ffc790" stroke-width="3"/>'+lbl(470,49,'海面',17)+lbl(100,111,'甲',22)+lbl(194,132,'乙',22)+lbl(257,195,'丙',22)+line(257,204,257,266)+lbl(409,116,'丁',22))
+ }
+ if(id==='seaTemp'){
+  f=lbl(280,30,'两地最冷月与最热月均温 / ℃',20)+line(66,223,510,223)
+  ;[[6,24],[-6,30]].forEach((a,j)=>{
+   const x=160+j*235
+   f+=lbl(x,304,j?'乙':'甲',20)
+   a.forEach((v,k)=>{let t=x+k*68-34;f+=line(t,223,t,223-5*v,k?'#ffab75':'#72c6ff',42)+lbl(t,223-v*5+(v<0?22:-9),v,18)})
+  })
+  return svg(f+lbl(30,229,'0',16))
+ }
+ if(id==='rainHill')return svg('<path d="M0 240L112 215L283 49L458 210L560 240V289H0Z" fill="#467869"/><path d="M15 174Q113 163 197 71M380 99L477 176" fill="none" stroke="#74d7ff" stroke-width="5"/><path d="M174 74L207 60L193 91ZM451 173L486 183L468 154Z" fill="#74d7ff"/>'+lbl(96,106,'湿润气流',18)+lbl(191,212,'甲',24,gold)+lbl(378,212,'乙',24,gold))
  if(id==='chart')return chart()
  if(id==='coldChart')return chart(climateTypes[7][4],climateTypes[7][5])
  if(id==='storm')return `<div class="storm">${svg('<path d="M38 62a19 19 0 1 1 5-37 30 30 0 0 1 56 8 15 15 0 1 1 3 29Z" fill="#8ecfff"/><path d="M63 45L43 76H58L49 99 82 63H65L78 45Z" fill="#ffd064"/>'+line(35,68,29,84,mint,4)+line(95,68,88,84,mint,4),134,108)}</div>`

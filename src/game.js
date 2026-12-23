@@ -117,22 +117,72 @@ function game(i){
 }
 const firstCorrect=q=>state.answers[q.id]?.first===0
 const weak=()=>bank.filter(q=>state.answers[q.id]&&state.answers[q.id].last!==0)
-function quiz(i,retry=false){
- let list=retry?weak():modules[i].questions.filter(q=>!state.answers[q.id])
+function resultsOf(items){
+ const answered=items.filter(q=>state.answers[q.id])
+ return {n:answered.length,total:items.length,right:answered.filter(firstCorrect).length,
+         wrong:answered.filter(q=>state.answers[q.id].last!==0).length}
+}
+function coverage(){
+ return notes.filter(n=>n.s.items.some(q=>state.answers[q.id])).length
+}
+function practiceHub(i=-1){
+ const picks=i<0?notes:notes.filter(n=>n.i===i)
+ const remaining=picks.flatMap(n=>n.s.items).filter(q=>!state.answers[q.id]).length
+ pop('考点题库',`<div class="practiceIntro"><div><b>已测 ${coverage()} / ${notes.length} 个考点</b>　已答 ${resultsOf(bank).n} / ${bank.length} 题</div>
+  <small>每个考点 4～6 题。课堂必答 ${required.length} 题，另有 ${extras.length} 题可选做。每个考点答过 1 题就计为已测。</small></div>
+  <div class="pickBar"><select aria-label="筛选主题" onchange="practiceHub(+this.value)">
+  <option value="-1">全部主题</option>${modules.map((m,k)=>`<option value="${k}" ${k===i?'selected':''}>${pad(k+1)}　${m.name}</option>`).join('')}</select>
+  ${i<0?'':btn(remaining?'本节未答 · '+remaining+' 题':'本节重练 · '+modules[i].all.length+' 题','unitQuiz('+i+')','ghost','layers')}
+  ${remaining?btn('练未答题 · '+Math.min(5,remaining)+' 题','mixQuiz('+i+')','primary','play'):btn('随机练 5 题','mixQuiz('+i+')','primary','refresh-cw')}</div>
+  ${modules.map((m,k)=>i>=0&&k!==i?'':`<section class="pointList"><h3>${pad(k+1)}　${m.name}</h3>
+  ${m.slides.map((s,j)=>{
+    const a=resultsOf(s.items)
+    return `<div class="pointRow"><div><strong>${s.title}</strong><small class="tagList">${[...new Set(s.items.map(q=>q.tag))].join("　")}</small>
+    <small>${a.n?'已答 '+a.n+' / '+a.total+'　首答正确 '+a.right+' / '+a.n:'未测 · '+a.total+' 题'}${a.wrong?`　<span>待订正 ${a.wrong} 题</span>`:''}</small></div>
+    ${btn('讲解','lesson('+k+','+j+')','plain')}
+    ${btn(a.n===a.total?'重练':a.n?'继续练':'开始练','topicQuiz('+k+','+j+')','ghost','','chevron-right')}</div>`
+  }).join('')}</section>`).join('')}`,true)
+}
+function topicQuiz(i,j){
+ const s=modules[i].slides[j]
+ const todo=s.items.filter(q=>!state.answers[q.id])
+ quiz(i,false,{title:'考点专练',items:todo.length?todo:s.items,j,hub:i})
+}
+function mixQuiz(i){
+ const all=i<0?bank:modules[i].all
+ const pending=all.filter(q=>!state.answers[q.id])
+ // 先从未测考点各选一道，再用剩下的题补齐。
+ const fresh=shuffle(notes.filter(n=>(i<0||n.i===i)&&!resultsOf(n.s.items).n)).map(n=>shuffle(n.s.items)[0])
+ const items=fresh.concat(shuffle((pending.length?pending:all).filter(q=>!fresh.includes(q)))).slice(0,5)
+ quiz(items[0].mi,false,{title:'综合练习',items,hub:i})
+}
+function unitQuiz(i){
+ const all=modules[i].all,pending=all.filter(q=>!state.answers[q.id])
+ quiz(i,false,{title:'本节练习',items:pending.length?pending:all,hub:i})
+}
+function bonusQuiz(i){
+ const all=modules[i].extra, pending=all.filter(q=>!state.answers[q.id])
+ quiz(i,false,{title:'本节加练',items:shuffle(pending.length?pending:all).slice(0,5),hub:i})
+}
+function quiz(i,retry=false,practice=null){
+ let list=practice?practice.items.slice():retry?weak():modules[i].questions.filter(q=>!state.answers[q.id])
  if(!list.length&&!retry)list=modules[i].questions.slice()
  if(!list.length)return report()
- if(!retry){if(section!==i)pos=0;state.where=[i,-2];save()}
+ const totalItems=list.slice()
+ if(!retry&&!practice){if(section!==i)pos=0;state.where=[i,-2];save()}
  let ix=0,marks=[],missed=new Set()
  function show(){
   if(ix===list.length)return finish()
   const q=list[ix], order=shuffle([0,1,2,3]),began=Date.now()
-  let panel=`<div class="panel question"><div class="row between"><label>${retry?'错题重练':'随堂检测'}　${pad(ix+1)} / ${pad(list.length)}</label><small>${q.tag}　·　按 1–4 选择</small></div><h2>${q.q}</h2><div class="qgrid ${q.fig?'hasFig':''}">${q.fig?`<div class="qfig">${figure(q.fig)}</div>`:''}<div class="options">${order.map((a,k)=>btn(`<em>${'ABCD'[k]}</em><span>${q.opts[a]}</span>`,'','option')).join('')}</div></div><div id="judge" aria-live="polite"></div></div>`
-  screen(retry?'review':'quiz',retry?`<div class="wrap course"><div class="bread">${btn('学情诊断','report()','plain','arrow-left')}</div>${panel}</div>`:shell(i,2,panel))
+  let panel=`<div class="panel question"><div class="row between"><label>${practice?practice.title:retry?'错题重练':'课堂必答'}　${pad(ix+1)} / ${pad(list.length)}</label><small>${q.tag}　·　按 1–4 选择</small></div><h2>${q.q}</h2><div class="qgrid ${q.fig?'hasFig':''}">${q.fig?`<div class="qfig">${figure(q.fig)}</div>`:''}<div class="options">${order.map((a,k)=>btn(`<em>${'ABCD'[k]}</em><span>${q.opts[a]}</span>`,'','option')).join('')}</div></div><div id="judge" aria-live="polite"></div></div>`
+  if(!practice&&!retry)panel+=`<div class="quizExtras"><span>本节共 ${modules[i].all.length} 题，课堂必答 ${modules[i].questions.length} 题</span>${btn('本节题库','practiceHub('+i+')','plain','layers','chevron-right')}</div>`
+  screen(retry||practice?'review':'quiz',practice?`<div class="wrap course"><div class="bread">${btn('考点题库','practiceHub('+practice.hub+')','plain','arrow-left')}<b>${modules[q.mi].name}</b></div>${panel}</div>`:retry?`<div class="wrap course"><div class="bread">${btn('学情诊断','report()','plain','arrow-left')}</div>${panel}</div>`:shell(i,2,panel))
   const buttons=$$('.options button')
   buttons.forEach((b,k)=>b.onclick=()=>{
    const result=order[k],ok=result===0
    buttons.forEach((el,n)=>{el.disabled=true;if(order[n]===0){el.classList.add('right');el.innerHTML+=icon('check')}else if(n===k){el.classList.add('wrong');el.innerHTML+=icon('x')}})
    streak=ok?streak+1:0;tone(ok);let a=state.answers[q.id]??={first:result,count:0}
+   if(!ok)a.lastWrong=result
    a.last=result;a.count++;a.time=Math.round((Date.now()-began)/1000);a.date=Date.now();save();marks.push(ok)
    if(!ok&&!missed.has(q.id)){missed.add(q.id);list.splice(Math.min(ix+4,list.length),0,q)}
    $('#judge').innerHTML=`<div class="${ok?'good':'bad'}">${ok?'✓　答对了'+(streak>=3?' · 连续答对 '+streak+' 次':''):'正确答案为 '+('ABCD'[order.indexOf(0)])+'　'+q.opts[0]}<p>${q.why}</p></div><div class="under">${btn('回看讲解',`lesson(${q.mi},${q.si})`,'plain','book-open')}${btn(ix===list.length-1?'查看结果':'下一题','','primary','','arrow-right')}</div>`
@@ -141,23 +191,33 @@ function quiz(i,retry=false){
   })
  }
  function finish(){
-  let remain=weak().filter(q=>retry||q.mi===i),m=modules[i],st=status(i)
-  let html=`<div class="panel results">${icon('trophy',42)}<h2>${retry?'错题重练完成':'本节检测完成'}</h2><p>本轮含订正共答 ${marks.length} 次，答对 ${marks.filter(Boolean).length} 次。${retry?'':'本节首次答对 '+st.a.filter(firstCorrect).length+' / 5。'}</p>
-  ${remain.length?`<p>仍需复习　${remain.map(q=>q.tag).join('、')}</p>`:'<p>本轮考点均已答对。起身活动一下，远眺片刻。</p>'}
-  <div class="actions">${btn('查看学情','report()','ghost','activity')}${remain.length?btn('错题重练','quiz(0,true)','primary','rotate-ccw'):!retry&&!st.done?btn('补完本节任务','nextStep('+i+')','primary','','arrow-right'):!retry&&i<7?btn('下一主题',`lesson(${i+1},0)`,'primary','','arrow-right'):btn('课程地图','home()','primary','map')}</div></div>`
-  screen(retry?'review':'quiz',retry?'<div class="wrap course">'+html+'</div>':shell(i,2,html))
-  if(!retry&&st.done&&i<7){state.where=[i+1,0];save()}
+  const m=modules[i],st=status(i),remain=weak().filter(q=>totalItems.includes(q))
+  const title=retry?'错题重练完成':practice?practice.title+'完成':'本节检测完成'
+  const next=practice?btn('返回题库','practiceHub('+practice.hub+')','ghost','layers')+(practice.j!=null?btn('回到讲解','lesson('+i+','+practice.j+')','primary','book-open'):btn('继续练习','mixQuiz('+practice.hub+')','primary','arrow-right')):
+   retry?btn('返回学情','report()','primary','activity'):!st.done?btn('补完本节任务','nextStep('+i+')','primary','','arrow-right'):i<7?btn('下一主题',`lesson(${i+1},0)`,'primary','','arrow-right'):btn('查看学情','report()','primary','activity')
+  const count=m.extra.filter(q=>!state.answers[q.id]).length
+  let html=`<div class="panel results">${icon('trophy',42)}<h2>${title}</h2>
+  <p>本轮 ${totalItems.length} 题，含订正共答 ${marks.length} 次，答对 ${marks.filter(Boolean).length} 次。${retry||practice?'':'本节必答题首答正确 '+st.a.filter(firstCorrect).length+' / '+m.questions.length+'。'}</p>
+  ${remain.length?`<p>仍需复习　${remain.map(q=>q.tag).join('、')}</p>`:'<p>本轮题目均已答对。</p>'}
+  <div class="actions">
+  ${!practice&&!retry?btn('本节加练 · '+Math.min(5,count||5)+' 题','bonusQuiz('+i+')','ghost','layers'):''}
+  ${!retry&&(practice||i<7)?btn('查看学情','report()','ghost','activity'):''}
+  ${remain.length?btn('错题重练','quiz(0,true)','ghost','rotate-ccw'):''}${next}
+  </div></div>`
+  screen(retry||practice?'review':'quiz',retry||practice?'<div class="wrap course">'+html+'</div>':shell(i,2,html))
+  if(!retry&&!practice&&st.done&&i<7){state.where=[i+1,0];save()}
  }
  show()
 }
 function report(){
- let seen=bank.filter(q=>state.answers[q.id]),pass=seen.filter(firstCorrect),trouble=seen.filter(q=>!firstCorrect(q)||state.answers[q.id].last!==0)
+ let seen=bank.filter(q=>state.answers[q.id]),pass=seen.filter(firstCorrect),trouble=seen.filter(q=>!firstCorrect(q)||state.answers[q.id].last!==0||state.answers[q.id].lastWrong!=null)
  screen('report',`<div class="wrap course"><div class="row between"><h2>学情诊断</h2><div class="row">${btn('保存报告','window.print()','ghost','printer')}${weak().length?btn('错题重练 '+weak().length,'quiz(0,true)','primary','rotate-ccw'):btn('返回学习','home()','primary','map')}</div></div>
- <div class="stats">${[['已测题数',seen.length+' / 40'],['首次正确率',acc(pass.length,seen.length)],['待订正',weak().length],['已完成互动',Object.keys(state.games).length+' / 8']].map(([t,n])=>`<div class="panel"><small>${t}</small><h2>${n}</h2></div>`).join('')}</div>
- <div class="panel"><div class="row between"><h3>分主题表现</h3><small>按首次作答统计，未答不计错</small></div>
- ${modules.map((m,i)=>{let s=status(i),n=s.a.filter(firstCorrect).length,w=weak().filter(q=>q.mi===i)
- return `<button class="statline" onclick="${w.length?`lesson(${i},${w[0].si})`:`nextStep(${i})`}"><strong>${pad(i+1)}　${m.name}</strong><div class="bar"><i style="width:${n*20}%"></i></div><span>${s.a.length?'首答 '+n+' / '+s.a.length:'未检测'}</span><small>${w.length?'复习 '+w[0].tag:s.a.length<5?'继续学习':s.done?'已完成':'补完任务'}</small>${icon('chevron-right')}</button>`}).join('')}</div>
- <div class="panel"><h3>错题与订正记录</h3>${trouble.length?trouble.map(q=>{let a=state.answers[q.id];return `<details><summary><span>${q.tag}　${q.q}</span><b>${a.last===0?'已订正':'待订正'}</b>${icon('chevron-down')}</summary><p>误选　${q.opts[a.last||a.first]}<br>正解　${q.opts[0]}。${q.why}</p>${btn('回看对应考点',`lesson(${q.mi},${q.si})`,'plain','book-open')}</details>`}).join(''):'<p>暂无错题。完成随堂检测后，这里会记录错题和讲解。</p>'}</div>
+ <div class="stats">${[['已测题数',seen.length+' / '+bank.length],['首次正确率',acc(pass.length,seen.length)],['待订正',weak().length],['已完成互动',Object.keys(state.games).length+' / 8']].map(([t,n])=>`<div class="panel"><small>${t}</small><h2>${n}</h2></div>`).join('')}</div>
+ <div class="panel reportPractice"><div class="row between"><h3>考点覆盖　${coverage()} / ${notes.length}</h3>${btn('按考点练习','practiceHub()','ghost','layers')}</div><p>必答题已做 ${resultsOf(required).n} / ${required.length}　·　加练题已做 ${resultsOf(extras).n} / ${extras.length}</p><small>答过至少一道题计为已测。完成章节只需看完讲解、完成互动并做完必答题。自评和模拟考单独统计。</small></div>
+ <div class="panel"><div class="row between"><h3>分主题表现</h3><small>按已做题目的首答统计，点主题查看各考点</small></div>
+ ${modules.map((m,i)=>{const a=resultsOf(m.all)
+ return `<button class="statline" onclick="practiceHub(${i})"><strong>${pad(i+1)}　${m.name}</strong><div class="bar"><i style="width:${a.n?100*a.right/a.n:0}%"></i></div><span>${a.n?'首答 '+a.right+' / '+a.n:'未检测'}</span><small>已答 ${a.n} / ${a.total}${a.wrong?' · 待订正 '+a.wrong:''}</small>${icon('chevron-right')}</button>`}).join('')}</div>
+ <div class="panel"><h3>错题与订正记录</h3>${trouble.length?trouble.map(q=>{let a=state.answers[q.id];return `<details><summary><span>${q.tag}　${q.q}</span><b>${a.last===0?'已订正':'待订正'}</b>${icon('chevron-down')}</summary><p>误选　${q.opts[a.lastWrong||a.last||a.first]}<br>正解　${q.opts[0]}。${q.why}</p>${btn('回看对应考点',`lesson(${q.mi},${q.si})`,'plain','book-open')}</details>`}).join(''):'<p>暂无错题。完成随堂检测后，这里会记录错题和讲解。</p>'}</div>
  <div class="panel"><h3>模拟考记录</h3>${examSummary()}${btn('进入模拟考场','examHome()','plain','','chevron-right')}</div>
  <footer>当前浏览器 · 累计课堂学习 ${tm(state.seconds)}${btn('清除本机记录','clearPrompt()','plain')}</footer></div>`)
 }

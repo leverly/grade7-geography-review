@@ -10,8 +10,8 @@ assets['land']=enc('assets/land.bin')
 def src(file):return Path('src',file).read_text()
 folder=Path('assets/icons')
 icons={f.stem:f.read_text() for f in sorted(folder.glob('*.svg'))}
-js='\n'.join(src(f+'.js') for f in ['course','exam','model','fig','game','app'])
-file='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060f20"><title>地理星球 · 七年级地理期末满分冲刺</title><style>'''+src('style.css')+'''</style></head><body><div id="sky"></div><header></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>
+js='\n'.join(src(f+'.js') for f in ['course','practice','exam','model','fig','labs','hands','game','app'])
+file='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060f20"><title>地理星球 · 七年级地理期末满分冲刺</title><style>'''+src('style.css')+'\n'+src('interactive.css')+'\n'+src('hands.css')+'''</style></head><body><div id="sky"></div><header></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>
 'use strict';
 const A='''+json.dumps(assets)+''',icons='''+json.dumps(icons)+''';
 '''+js+'''</script><!-- '''+(folder/'LICENSE').read_text()+''' --></body></html>'''

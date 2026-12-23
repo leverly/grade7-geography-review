@@ -1,0 +1,116 @@
+/* New entry points preserve the original lesson and its saved progress. */
+.studyExtras,.lessonPractice,.pickBar,.prediction,.labControl,.labLink{display:flex;align-items:center}
+.studyExtras{gap:24px;margin-top:10px}
+.studyExtras button,.lessonPractice button{color:#a4d5fb}
+.studyExtras svg,.lessonPractice svg{color:var(--mint)}
+.studyExtras button:hover,.lessonPractice button:hover{color:white}
+.lessonPractice{justify-content:space-between;gap:6px;margin-top:4px}
+.lessonPractice button{font-size:14px;gap:6px}
+.mediaWrap{display:flex;flex-direction:column;min-width:0;background:#08192d}
+.mediaWrap .visual{flex:1}
+.labLink{justify-content:center;margin:0;padding:14px 8px;min-height:48px;gap:8px;border-top:1px solid #2c5064;background:linear-gradient(115deg,#123843,#0e2c43);color:var(--mint);font-size:15px}
+.labLink:hover{background:#13505d}
+.labLink svg:first-child{fill:currentColor}
+.labGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.labGrid button{display:grid;grid-template-columns:42px 1fr 19px;gap:13px;align-items:center;padding:15px;background:linear-gradient(110deg,#142d46,#102238);border:1px solid #284664;border-radius:12px;text-align:left}
+.labGrid button:hover{border-color:var(--mint)}
+.labGrid i{display:grid;place-items:center;border-radius:12px;height:42px;background:#194549;color:var(--mint)}
+.labGrid button:nth-child(4n+2) i,.labGrid button:nth-child(4n+3) i{color:#92d7ff;background:#1c4166}
+.labGrid strong{display:block;margin-top:4px;font-size:17px}
+.labGrid button>svg{color:#7cabc8}
+dialog:has(.lab){width:min(780px,96vw);max-height:94dvh}
+dialog:has(.lab) .popInner{padding:13px 24px 8px}
+.prediction{gap:9px;color:#ffe1aa;line-height:1.6;margin-bottom:11px}
+.prediction svg{color:#ffcd7f;flex:none}
+.labScene{border-radius:14px;background:radial-gradient(ellipse at center,#183b57,#08182d);overflow:hidden}
+.labScene>.diagram{width:100%;display:block;max-height:40vh;max-width:100%;margin:auto}
+.labControl{gap:15px;margin:10px 0}
+.labControl input{width:0;min-width:0;padding:0;flex:1;cursor:pointer;height:36px;background:none;border:0}
+.labControl output{font-size:15px;white-space:nowrap;color:#ffe1aa}
+.labPlay{min-width:87px;min-height:42px;border-radius:10px;font-weight:600;background:var(--mint);color:#062a33}
+.lab .group{justify-content:flex-start}
+.lab .group button{min-height:40px}
+.labRead{margin:13px 0 5px;padding:11px 14px;border-radius:10px;color:#d7e8f8;background:#142b42;font-size:16px;line-height:1.72}
+.lab>.row{padding:4px 0}
+.lab>.row .ghost,.pointRow .ghost{min-height:40px;padding:8px 13px;font-size:15px}
+.practiceIntro>div{font-size:18px;margin-bottom:4px}
+.pickBar{position:sticky;top:65px;z-index:2;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:9px -1px;padding:12px 0;background:#0e1c31;border-bottom:1px solid #284765}
+.pickBar select{margin:0;min-width:140px;padding:9px}
+.pickBar .primary{padding:9px 15px;min-height:44px}
+.pointList{margin:20px 0}
+.pointList h3{font-size:17px;color:var(--mint);margin:0 0 4px}
+.pointRow{display:grid;grid-template-columns:1fr 45px auto;align-items:center;border-bottom:1px solid var(--edge);padding:12px 0;gap:14px}
+.pointRow small{display:block;margin-top:3px}
+.pointRow small span{color:#ffca7e}
+.pointRow .plain{color:#91ceff}
+.reportPractice p{margin:8px 0}
+.qfig .world span{font-size:22px;font-weight:700;color:#fff0c4;background:#071528d9;border-radius:50%;line-height:1.05}
+@media(min-width:761px){
+ .hero .actions{margin-top:22px}
+ .teaching article{padding-bottom:10px}
+}
+@media(min-width:761px) and (max-height:850px){
+ .hero .actions{margin-top:14px}
+ .studyExtras{margin-top:5px}
+ .lessonPractice button{min-height:35px}
+}
+@media(max-width:925px){
+ .teaching .mediaWrap{grid-row:2}
+}
+@media(max-width:760px){
+ .studyExtras{justify-content:center;gap:18px;margin:9px auto -8px}
+ .labGrid{grid-template-columns:1fr;gap:8px}
+ .labGrid button{padding:11px;gap:10px}
+ .labGrid strong{font-size:16px}
+ dialog:has(.lab) .popInner{padding:12px}
+ .labControl{gap:9px}
+ .labPlay{min-width:72px;gap:6px;font-size:14px}
+ .lab .group button{padding:7px 9px}
+ .lab>.row{gap:5px}
+ .lab>.row button{font-size:14px;gap:4px}
+ .lab>.row .ghost{padding:8px}
+ .labRead,.prediction{font-size:15px}
+ .labRead{padding:10px}
+ .pointRow{grid-template-columns:1fr max-content;gap:4px 12px}
+ .pointRow>div{grid-row:span 2}
+ .pointRow .plain{min-height:34px;grid-column:2;font-size:14px}
+ .pointRow .ghost{padding:7px 9px;font-size:14px;gap:3px}
+ .pointRow strong,.practiceIntro>div{font-size:15px}
+ .pickBar{top:63px}
+ .pickBar select,.pickBar .primary{padding:8px 6px;font-size:14px;gap:4px;min-height:40px}
+ .pickBar .primary svg{display:none}
+ .lessonPractice button{font-size:14px;gap:4px}
+ .reportPractice .row h3{font-size:17px}
+ .reportPractice .ghost{font-size:14px;padding:8px}
+}
+@media(max-width:399px){
+ .lab>.row svg,.lessonPractice button svg:last-child{display:none}
+ .pickBar{position:static}
+ .pickBar select,.pickBar .primary{min-width:100%}
+ .studyExtras .plain{font-size:13px}
+ .labLink{font-size:14px}
+}
+@media print{
+ .reportPractice button,.lessonPractice,.labLink{display:none}
+}
+.seasonKeys{display:flex;gap:10px;margin:0 0 10px}
+.seasonKeys button{flex:1;min-height:36px;font-size:15px;color:#ffda9f;background:#3e35324a;border-radius:8px;border:1px solid #554945}
+.seasonKeys button:hover{border-color:#f9c888}
+.sensitive{touch-action:none;cursor:crosshair}
+.quizExtras{display:flex;align-items:center;gap:10px;justify-content:space-between;color:#aec6dc;font-size:15px;flex-wrap:wrap}
+.quizExtras button{color:var(--mint)}
+.tagList{font-size:13px;color:#8cc6ed}
+@media(max-width:760px){
+ .pickBar{position:static}
+ .pickBar .ghost{min-height:40px;padding:8px 9px;font-size:14px}
+ .pickBar select{flex-basis:100%}
+ .pickBar button{flex:1;min-width:0}
+ .pickBar .ghost svg{display:none}
+ .quizExtras{font-size:13px;gap:5px}
+ .quizExtras button{font-size:13px;gap:4px}
+ .quizExtras button svg:first-child{display:none}
+ .tagList{line-height:1.5}
+}
+@media(max-width:360px){
+ .pickBar button{min-width:100%}
+}
