@@ -1,0 +1,11 @@
+内置 image_gen · 章节场景图集 chapters.png
+Use case: stylized-concept. A single square continuous texture atlas for a premium 3D geography learning experience. The square is divided into EXACTLY TWO COLUMNS and FOUR ROWS OF EQUAL HEIGHT. 8 independent WIDE LANDSCAPE frames each 2:1 aspect, touching edge to edge. Zero gutters, no borders, no gradients between images, sharp divisions at exactly 25%, 50%, 75% height. Absolutely NO TEXT OR LETTERS OR LABELS OR UI. Unified stunning stylized realistic high end cinematic CGI dioramas and wide vistas, extremely detailed, great depth and atmosphere, rich saturated gem colours against deep navy shadows, warm sun flares and cool cyan rim light. Make main subject in the right half of each rectangular panel. Fill background edge to edge. Each panel a story in itself, adventure and discovery.
+Top row left: an astronaut on a rocky grey lunar surface facing a brilliant blue Earth rising in a deep indigo starry sky.
+Top row right: an elegant antique rich blue and gold world globe on a brass stand in a dark workshop with golden rings of latitude and longitude, warm side lighting.
+Second row left: blazing sun against blue space behind the rim of a small radiant blue planet with thin orbit lines sweeping past, cosmic orange light and tiny moon.
+Second row right: expedition gear, beautiful brass compass at diagonal on a folded topographical map with dark green terrain lines, on a dark teal wood desk, dramatic lighting.
+Third row left: dramatic lush green mountain island rising out of a brilliant tropical turquoise ocean, aerial view, white surf and jagged cliffs.
+Third row right: golden lightning bolt in a spectacular anvil shaped thundercloud towering above blue rolling hills, sunset light on cloud edges in purple and cobalt sky.
+Bottom row left: vast golden Sahara desert sand dunes under a brilliant orange evening sky, small camel caravan on ridge, rich orange blue contrast.
+Bottom row right: sunrise above a modern Asian skyline of tall layered skyscrapers with glowing windows beside flowing curved river, teal mist, pink dawn.
+No text at all. TWO columns by FOUR rows.
