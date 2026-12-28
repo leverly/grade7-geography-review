@@ -186,8 +186,8 @@ def run():
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.on('console',lambda m:errors.append(m.text[:100]) if m.type=='error' else None)
             if online:
-                # Same-origin requests for the web version are fulfilled locally.
-                page.route('https://course.test/**',lambda r:r.fulfill(path=ROOT/r.request.url.split('course.test/')[1]))
+                # These checks target the original course, now served from the archive.
+                page.route('https://course.test/index.html', lambda r: r.fulfill(path=next(ROOT.glob('七*.html'))))
                 page.goto('https://course.test/index.html')
             else:
                 page.goto(next(ROOT.glob('七*.html')).as_uri())

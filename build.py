@@ -1,3 +1,4 @@
+import runpy
 from pathlib import Path
 import json,base64
 def enc(file):
@@ -16,9 +17,5 @@ file='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name
 const A='''+json.dumps(assets)+''',icons='''+json.dumps(icons)+''';
 '''+js+'''</script><!-- '''+(folder/'LICENSE').read_text()+''' --></body></html>'''
 Path('七年级地理·期末满分冲刺.html').write_text(file)
-# Keep large images out of the online entry point.
-media={p.stem:p.as_posix() for p in Path('assets').rglob('*') if p.suffix in ('.jpg','.png')}
-media['land']=assets['land']
-online=file.replace(json.dumps(assets), json.dumps(media,sort_keys=True),1)
-Path('index.html').write_text(online)
-print('Offline and online bytes:',len(file.encode()),len(online.encode()))
+# The expedition owns the Pages entry point and its own offline edition.
+runpy.run_path(str(Path(__file__).resolve().parent / 'expedition' / 'build.py'))

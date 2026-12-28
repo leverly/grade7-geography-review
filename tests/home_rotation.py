@@ -16,8 +16,7 @@ def check(browser, web=False):
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
     if web:
-        page.route('https://course.test/**',
-                   lambda r: r.fulfill(path=ROOT / r.request.url.split('course.test/')[1]))
+        page.route('https://course.test/index.html', lambda r: r.fulfill(path=next(ROOT.glob('七*.html'))))
         page.goto('https://course.test/index.html')
     else:
         page.goto(next(ROOT.glob('七*.html')).as_uri())
