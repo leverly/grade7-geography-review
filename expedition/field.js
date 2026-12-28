@@ -160,5 +160,4 @@ function finishF(){
  if(innerWidth<=820)$('#taskF').scrollIntoView({block:'start'})
 }
 window.addEventListener('pagehide',save)
-stars()
 home()

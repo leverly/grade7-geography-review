@@ -20,10 +20,10 @@ function weatherLayer(data,w){
  const tx=60+data.m.transect.len[0]/5,y=245-data.m.transect.rise*.47
  let sx=w?557:43,ex=w?43:557,mx=(sx+tx)/2
  const dx=w?-1:1
- return boxF(0,0,600,360,'#e3f2f1')+pathF(`M60 245L${tx} ${y} 540 245Z`,inkF,2,'#b4d4a0')+
+ return boxF(0,0,600,360,'#e5f6ff')+pathF(`M60 245L${tx} ${y} 540 245Z`,inkF,2,'#87dec9')+
  pathF(`M${sx} 187Q${mx} ${y*.7} ${tx} ${y-58}Q${(tx+ex)/2} ${y-60} ${ex} 177`,blueF,4,'none','stroke-dasharray="10 6" class="flowF"')+
  pathF(`M${ex} 177l${-dx*20} -6 ${dx*12} -12Z`,blueF,2,blueF)+
- seriesF(6,j=>dotF(mx-35+j*14,109-(j%2)*6,16,'#8aacb9'))+
+ seriesF(6,j=>dotF(mx-35+j*14,109-(j%2)*6,16,'#8bb7e6'))+
  seriesF(7,j=>pathF(`M${mx-27+j*9} 131l-6 24`,blueF,2.8,'none','stroke-dasharray="6 10" class="flowF"'))+
  txtF(300,28,'湿润气流来自'+(w?'东':'西')+'方',18)+txtF(60,273,'甲 · 西',17)+txtF(540,273,'乙 · 东',17)+
  txtF(300,317,twoF[w]+'坡抬升冷却，多雨　/　'+twoF[1-w]+'坡下沉，少雨',17)

@@ -4,11 +4,11 @@ function profileF(m,k,r){
  const x=60+len[0]/5,y=245-rise*.47
  const pos=k===1?540-len[1]*r/500:60+len[0]*r/500
  const high=245-rise*.47*r/100
- const walker=`<g transform="translate(${pos} ${high-4}) scale(${k===1?-1:1} 1)">${pathF('M-9 -3L0 -17L9 -5M0 -17L2 -34',inkF,5)+pathF('M-8 -31V-19',rustF,7)+pathF('M-3 -20L2 -32L11 -23L15 -27','#e57424',5)+dotF(4,-41,6,inkF)+pathF('M-3 -43Q3 -54 10 -44H14',rustF,3,'#ffb32b')+pathF('M16 -30L12 -3',inkF,2)}</g>`
- return boxF(0,0,600,360,'#e6f3ed')+pathF(`M60 245L${x} ${y} 540 245Z`,'#7caa72',3,'#afcd93')+
- seriesF(3,j=>pathF(`M60 ${245-j*rise*.47/3}H540`,'#62785a',1,'none','stroke-dasharray="5 8"'))+
- pathF(`M${x} ${y-43}v43M${x} ${y-43}l29 8 -29 8Z`,rustF,2,'#f88c31')+
- pathF(`M${x} ${y}V245`,'#628661',2,'none','stroke-dasharray="4 6"')+
+ const walker=`<g transform="translate(${pos} ${high-4}) scale(${k===1?-1:1} 1)">${pathF('M-9 -3L0 -17L9 -5M0 -17L2 -34',inkF,5)+pathF('M-8 -31V-19',rustF,7)+pathF('M-3 -20L2 -32L11 -23L15 -27','#ff536a',5)+dotF(4,-41,6,inkF)+pathF('M-3 -43Q3 -54 10 -44H14',rustF,3,'#ffb139')+pathF('M16 -30L12 -3',inkF,2)}</g>`
+ return boxF(0,0,600,360,'#e9f8ff')+pathF(`M60 245L${x} ${y} 540 245Z`,'#189989',3,'#99ebd6')+
+ seriesF(3,j=>pathF(`M60 ${245-j*rise*.47/3}H540`,'#3b8795',1,'none','stroke-dasharray="5 8"'))+
+ pathF(`M${x} ${y-43}v43M${x} ${y-43}l29 8 -29 8Z`,rustF,2,'#ff6477')+
+ pathF(`M${x} ${y}V245`,'#48879d',2,'none','stroke-dasharray="4 6"')+
  txtF(305,37,'观测点海拔 '+(start+rise)+' 米',18)+
  seriesF(2,i=>{
   const a=i?540:60

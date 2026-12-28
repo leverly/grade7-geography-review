@@ -36,7 +36,12 @@ function stationStatus(i){
  if(!last)return '待探索'
  return last.passed?'复测通过':last.needsReview?'需回看':'已考察'
 }
-const compass=`<svg width="46" height="46" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#123f40"/><circle cx="28" cy="28" r="20" stroke="#ffe1a6" stroke-width="1.5"/><path d="M28 0l2 11h-4zM28 56l2-11h-4zM0 28l11-2v4zM56 28l-11-2v4z" fill="#d59848"/><g transform="rotate(33 28 28)"><path d="M28 4L21 28h14Z" fill="#ff973f"/><path d="M28 52L21 28h14Z" fill="#fff5cd"/><path d="M28 5v46l7-23Z" fill="#9e561f" opacity=".28"/></g><circle cx="28" cy="28" r="3" fill="#123f40" stroke="#ffe1a6"/></svg>`
+const compass=`<svg width="43" height="43" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+ <defs><linearGradient id="seaCompass" x1="4" y1="3" x2="41" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#00BFE1"/><stop offset=".72" stop-color="#1969EE"/><stop offset="1" stop-color="#284CDF"/></linearGradient></defs>
+ <circle cx="24" cy="24" r="22" fill="url(#seaCompass)"/>
+ <path d="M24 6v3m18 15h-3M24 42v-3M6 24h3" stroke="#fff" stroke-opacity=".82" stroke-width="2" stroke-linecap="round"/>
+ <path d="M36 11 27.5 28 20 20.5Z" fill="#fff"/><path d="M12 37 20 20.5 27.5 28Z" fill="#76f9e2"/>
+ <circle cx="24" cy="24" r="3.2" fill="#124bb0" stroke="white" stroke-width="1.7"/></svg>`
 function header(){
  $('header').innerHTML=`<div class="mast">
  <button class="insignia" onclick="home()" aria-label="远征地图">${compass}<span>远征地图</span><small>七上地理 · 期末备考</small></button>
@@ -44,7 +49,7 @@ function header(){
 }
 function fieldGuide(){
  pop('远征指南',`<div class="expHelp">
- <p>任选一站出发考察，或在地图下方点考点看讲解、点题数做练习。橙色标记表示有错题待订正，或口答需要再背一次。</p>
+ <p>任选一站出发考察，或在地图下方点考点看讲解、点题数做练习。粉色标记表示有错题待订正，或口答需要再背一次。</p>
  <p>考察结束后可以立即换图复测。先独立作答，再核对判断、依据和原答。</p>
  <p>${storeOK?'学习进度和未完成的考察保存在本机浏览器。':'当前浏览器无法保存进度，请保持页面打开。'}</p></div>`)
 }
@@ -64,7 +69,7 @@ function home(i){
  }).join('')
  const path='M170 168 Q197 117 267 139 T394 135 Q462 115 490 180 M490 180 Q410 152 370 240 T290 330 M290 330 Q413 252 490 300 T610 348 M610 348 Q698 329 715 230 T820 156 Q912 159 880 318 Q955 402 810 510 Q710 568 608 514 T430 510'
  fieldPage('atlas',`<div class="ocean">
- <div class="seascape"><img class="islandArt" src="${islands}" alt=""><svg aria-hidden="true" class="track" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${path}" stroke="#17382566" stroke-width="4.4"/><path d="${path}" stroke="#fffddd" stroke-width="2.65"/></svg>
+ <div class="seascape"><img class="islandArt" src="${islands}" alt=""><svg aria-hidden="true" class="track" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${path}" stroke="#10397777" stroke-width="4.4"/><path d="${path}" stroke="#ffffff" stroke-width="2.65"/></svg>
  ${dots}</div>
  <div class="ticket"><div class="paper">
  <div class="eyeline"><span>${icon('flag',17)}${s.place}</span><button class="chapterJump" onclick="catalogF(${s.mi})">本章 ${modules[s.mi].slides.length} 个考点 ${icon('chevron-right',16)}</button></div>

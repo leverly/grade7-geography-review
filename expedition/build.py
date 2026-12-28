@@ -28,7 +28,6 @@ def section(text, start, end):
 app = src('app')
 core = (app[:app.index('const logo=')].replace('geo-stars-202612-v1', 'geo-field-v1')
         + section(app, 'function sound()', 'let matches=')
-        + section(app, 'function stars()', 'function home()')
         + section(app, 'function cue(', 'function lesson('))
 activities = src('hands')
 activities = activities[:activities.index(' function menu(){')] + """
@@ -66,8 +65,8 @@ scripts = '\n'.join([src('course'), practice, src('model'), src('fig').replace('
                      *(read(name+'.js') for name in ['atlas', 'missions', 'ridge', 'gear', 'points', 'field'])])
 page = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#103f3d"><title>远征地图 · 七上地理期末备考</title>
-<style>{style}</style></head><body><div id="sky"></div><header></header><main></main>
+<meta name="theme-color" content="#f1f8ff"><title>远征地图 · 七上地理期末备考</title>
+<style>{style}</style></head><body><header></header><main></main>
 <dialog></dialog><div id="toast" role="status"></div><script>
 'use strict';
 const A={json.dumps(media)},icons={json.dumps(icons)};
