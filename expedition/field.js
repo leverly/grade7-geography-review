@@ -160,4 +160,5 @@ function finishF(){
  if(innerWidth<=820)$('#taskF').scrollIntoView({block:'start'})
 }
 window.addEventListener('pagehide',save)
-home()
+window.addEventListener('hashchange',openMapOrCatalog)
+openMapOrCatalog()

@@ -1,13 +1,24 @@
 # Exercises against a private test context, never the user's progress.
 assert ev("[sites.length,notes.length,bank.length,labs.length,handsOn.count,new Set(bank.map(q=>q.id)).size,writing.length]")==[8,34,175,10,20,175,3]
+assert ev("view==='atlas'&&!$('#allPoints')&&!$('.topicRow')&&$('.openIndex').hash==='#allPoints'")
+click('.openIndex')
+page.wait_for_selector('#allPoints')
+assert ev("view==='catalog'&&!$('.ocean')&&location.hash==='#allPoints'")
+page.go_back()
+page.wait_for_selector('.openIndex')
+assert ev("view==='atlas'&&!$('#allPoints')")
+page.go_forward()
+page.wait_for_selector('#allPoints')
+page.reload()
+assert ev("view==='catalog'&&!$('.ocean')&&scrollY===0")
+assert ev("getComputedStyle($('#allPoints')).outlineStyle==='none'")
 assert page.locator('#allPoints .topicGroup').count()==8
 assert page.locator('#allPoints .goLearn:enabled').count()==34
 assert page.locator('#allPoints .goDrill:enabled').count()==34
 assert ev("Array.from(document.querySelectorAll('.goDrill')).reduce((s,b)=>s+parseInt(b.innerText),0)") == 175
 assert ev("!document.body.innerText.includes('undefined')")
 assert ev("['journal','kit','classic','examHome','practiceHub','report','labHub','exportF','showLog'].every(k=>!(k in window))")
-assert ev("$$('header button:not(.ib)').length===1&&$('.insignia').innerText.includes('远征地图')")
-click('.openIndex')
+assert ev("$$('header button:not(.ib)').length===1&&$('.insignia').innerText.includes('返回地图')")
 shot('index',1440,900)
 page.fill('.pointSearch input','等高线')
 assert 0<page.locator('.goLearn:visible').count()<34
@@ -22,10 +33,12 @@ page.fill('.pointSearch input','')
 page.locator('.goDrill').last.click()
 assert ev("view==='review'&&Object.keys(state.answers).length===0")
 click('.insignia')
+assert ev("view==='atlas'&&!location.hash&&!$('#allPoints')")
+click('.openIndex')
 page.locator('.goLearn').last.click()
 assert ev("view==='learn'&&section===7&&pos===3")
 click('.under .primary')
-assert ev("view==='atlas'")
+assert ev("view==='catalog'")
 click('.indexActions .leaf')
 assert ev("section===7&&pos===3")
 ev("lesson(0,2)")
@@ -34,7 +47,7 @@ assert ev("section===1&&pos===0")
 page.keyboard.press('ArrowLeft')
 assert ev("section===0&&pos===2")
 click('.bread button:first-child')
-assert ev("view==='atlas'&&document.activeElement.id==='group-0'")
+assert ev("view==='catalog'&&document.activeElement.id==='group-0'")
 # Verify that every open row points to the expected course or quiz.
 ev("""()=>{
  for(const item of notes){
@@ -58,8 +71,15 @@ for w,h in [(1280,720),(375,812),(320,680),(1440,900)]:
         assert ev("""[...document.querySelectorAll('.isle')].every(el=>{let r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"""), ('occluded',w,i)
     ev('returnMap()')
     if w==1280:shot('laptop')
+    if w==375:shot('mobile-map')
+    assert ev("!$('#allPoints')&&$('.openIndex').getBoundingClientRect().top<innerHeight")
+    click('.openIndex')
+    page.wait_for_selector('#allPoints')
+    assert ev("view==='catalog'&&!$('.ocean')&&document.documentElement.scrollWidth<=innerWidth")
+    click('.indexFoot button')
+    assert ev("view==='atlas'&&!location.hash")
     click('.chapterJump')
-    assert ev("document.activeElement.id==='group-3'")
+    assert ev("view==='catalog'&&document.activeElement.id==='group-3'")
     if w==375:shot('mobile-index')
     click('.insignia')
 click('.depart')
@@ -96,7 +116,7 @@ assert ev('earned()===1&&visits(0)===1&&book.progress[0].needsReview&&!book.logs
 click('#taskF .fullF')
 assert ev("view==='trip'&&draftF().i===1")
 ev("returnMap()")
-assert ev("document.querySelectorAll('.goLearn').length===34")
+assert ev("!$('.goLearn')&&$('.openIndex')")
 print('Wrong attempts, resume, feedback and next station passed',flush=True)
 run_helper="""()=>{
  window.testRun=(i,assist=false,review=false)=>{

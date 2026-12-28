@@ -55,7 +55,7 @@ body>header{height:var(--mast);background:#fff;border:0;color:var(--ink);box-sha
 .mobileSites{display:none}
 .expHelp h3{margin:18px 0 7px}
 .expHelp button{margin-top:15px}
-body:is([data-view=ridge],[data-view=atlas],[data-view=trip]) #toast{color:#fff}
+body:is([data-view=ridge],[data-view=atlas],[data-view=catalog],[data-view=trip]) #toast{color:#fff}
 .ledger,.workspaceF{margin:auto;padding:clamp(18px,3vw,50px) 0 55px;width:min(91%,1130px)}
 .workspaceF{padding-top:18px;width:min(92%,1280px)}
 .tripBar,.underF{font-size:14px;color:var(--note);min-height:40px}
@@ -218,14 +218,17 @@ body:is([data-view=ridge],[data-view=atlas],[data-view=trip]) #toast{color:#fff}
 .rawMonth span{background:#edf6ff;padding:5px;border-radius:9px;font-size:14px}
 @media(max-width:650px){.ridgePlate p{font-size:16px}}
 
-/* The course list is always present just below the map. */
-body[data-view=atlas]>header{position:sticky;top:0}
+/* Keep the map return action visible throughout the directory. */
+body:is([data-view=atlas],[data-view=catalog])>header{position:sticky;top:0}
+body[data-view=catalog] .insignia{color:var(--water-deep);font-size:18px;min-height:44px}
 .field .chapterJump{font-size:14px;min-height:44px;margin:-6px 0;gap:2px;color:var(--water)}
 .chapterJump:hover,.topicRow button:hover{text-decoration:underline;text-underline-offset:4px}
-.field .openIndex{position:absolute;bottom:4.7%;left:50%;translate:-50% 0;min-height:49px;padding:0 20px;font-size:16px;border-radius:28px;background:var(--surface);color:var(--water-deep);border:2px solid white;box-shadow:0 5px 18px #0d418855}
+.field .openIndex{position:absolute;bottom:4.7%;left:50%;translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:49px;padding:0 18px;font-size:16px;font-weight:700;text-decoration:none;border-radius:28px;background:var(--surface);color:var(--water-deep);border:2px solid white;box-shadow:0 5px 18px #0d418855;transition:transform .2s}
+.openIndex span{padding:1px 8px;border-radius:12px;background:var(--sky);font-size:14px}
 .openIndex:hover{transform:translateY(-2px)}
 .field .courseIndex{width:min(94%,1440px);padding:26px 0 32px}
 .courseIndex{scroll-margin-top:var(--mast)}
+.field .courseIndex:focus{outline:none;box-shadow:none}
 .courseIndex .folioHead{margin:0 0 18px}
 .courseIndex h2{font-size:27px;margin-top:2px}
 .indexActions,.indexFoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}

@@ -43,13 +43,14 @@ const compass=`<svg width="43" height="43" viewBox="0 0 48 48" fill="none" aria-
  <path d="M36 11 27.5 28 20 20.5Z" fill="#fff"/><path d="M12 37 20 20.5 27.5 28Z" fill="#76f9e2"/>
  <circle cx="24" cy="24" r="3.2" fill="#124bb0" stroke="white" stroke-width="1.7"/></svg>`
 function header(){
+ const inCatalog=view==='catalog'
  $('header').innerHTML=`<div class="mast">
- <button class="insignia" onclick="home()" aria-label="远征地图">${compass}<span>远征地图</span><small>七上地理 · 期末备考</small></button>
+ <button class="insignia" onclick="home()" aria-label="${inCatalog?'返回地图':'远征地图'}">${inCatalog?icon('arrow-left',23):compass}<span>${inCatalog?'返回地图':'远征地图'}</span><small>七上地理 · 期末备考</small></button>
  <div class="gear"><span class="mapProgress">${icon('flag',17)}已考察 ${earned()} / ${sites.length} 站</span>${ib(state.sound?'volume-2':'volume-x','sound()',state.sound?'关闭音效':'开启音效')}${ib(document.fullscreenElement?'minimize':'maximize','fullscreen()',document.fullscreenElement?'退出全屏':'全屏')}${ib('circle-question-mark','fieldGuide()','远征指南')}</div></div>`
 }
 function fieldGuide(){
  pop('远征指南',`<div class="expHelp">
- <p>任选一站出发考察，或在地图下方点考点看讲解、点题数做练习。粉色标记表示有错题待订正，或口答需要再背一次。</p>
+ <p>任选一站出发考察，或打开「全部考点」，点名称看讲解、点题数做练习。粉色标记表示有错题待订正，或口答需要再背一次。</p>
  <p>考察结束后可以立即换图复测。先独立作答，再核对判断、依据和原答。</p>
  <p>${storeOK?'学习进度和未完成的考察保存在本机浏览器。':'当前浏览器无法保存进度，请保持页面打开。'}</p></div>`)
 }
@@ -58,6 +59,7 @@ function linkField(t,action,ic='arrow-right',kind='leaf'){
  return `<button class="${kind}" onclick="${action}">${t}${ic?icon(ic,18):''}</button>`
 }
 function home(i){
+ if(location.hash==='#allPoints')history.replaceState(null,'',location.href.split('#')[0])
  i=i??book.pick??recommend()
  if(!sites[i])i=0
  const s=sites[i],d=book.drafts[i],done=visits(i)
@@ -78,9 +80,9 @@ function home(i){
  ${!d&&done?`<div class="repeatTrip">${linkField('分步练习','enterTrip('+i+')','','outlineField')}${linkField('换图复测','enterTrip('+i+',true)','','depart')}</div>`:
  linkField(d?'继续考察':'出发考察','enterTrip('+i+')','arrow-right','depart')}
  </div></div>
- <button class="openIndex" onclick="catalogF()">${icon('list',18)} 全部 ${notes.length} 个考点 ${icon('chevron-down',17)}</button>
+ <a class="openIndex" href="#allPoints">${icon('list',18)}全部考点<span>${notes.length}</span>${icon('chevron-right',17)}</a>
  <div class="mobileSites">${sites.map(a=>`<button aria-pressed="${a.i===i}" onclick="choose(${a.i})">${pad(a.i+1)}　${a.topic}</button>`).join('')}</div>
- </div>${directoryF()}`)
+ </div>`)
 }
 function choose(i){book.pick=i;save();home(i)}
 function returnMap(){book.pick=null;save();home()}
@@ -95,18 +97,16 @@ const pointNames=[
  ['气温分布','降水规律','气候图判读','气候类型与分布','气候与生活'],
  ['人口增长','人口密度','城乡聚落','气候与民居']
 ]
-function jumpF(id){
- if(view!=='atlas')home()
- const el=document.getElementById(id)
- el.focus({preventScroll:true})
- el.scrollIntoView({block:'start'})
-}
 function catalogF(i){
- if(view==='atlas'&&$('.pointSearch input').value){
-  $('.pointSearch input').value=''
-  filterPoints('')
- }
- jumpF(i==null?'allPoints':'group-'+i)
+ if(location.hash!=='#allPoints')history.pushState(null,'','#allPoints')
+ fieldPage('catalog',directoryF())
+ const target=document.getElementById(i==null?'allPoints':'group-'+i)
+ target.focus({preventScroll:true})
+ if(i!=null)target.scrollIntoView({block:'start'})
+}
+function openMapOrCatalog(){
+ if(location.hash==='#allPoints')catalogF()
+ else home()
 }
 function pointRowF(sl,i,j){
  const title=pointNames[i][j],seen=state.visited[i+'-'+j],a=resultsOf(sl.items)

@@ -8,7 +8,7 @@ function shell(i,phase,body){
 function adjacent(i,j,dir){
  const n=notes[notes.findIndex(t=>t.i===i&&t.j===j)+dir]
  const action=n?`lesson(${n.i},${n.j})`:'catalogF()'
- const label=n?(dir>0?'下一考点':'上一考点'):'地图目录'
+ const label=n?(dir>0?'下一考点':'上一考点'):'全部考点'
  return dir>0?btn(label,action,'primary','','arrow-right'):btn(label,action,'ghost','chevron-left')
 }
 function relatedActivities(i,j){
